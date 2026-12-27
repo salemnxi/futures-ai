@@ -1,0 +1,9 @@
+plugins { id 'java' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+repositories { mavenCentral(); maven { url 'https://maven.bookmap.com/maven2/releases/' } }
+dependencies {
+    // Bookmap supplies both at run time, so nothing is bundled.
+    compileOnly 'com.bookmap.api:api-core:8.0.0.7'
+    compileOnly 'com.bookmap.api:api-simplified:8.0.0.7'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

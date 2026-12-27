@@ -1,0 +1,7 @@
+.build/
+dist/
+.tools/
+*.sqlite*
+*.dbn
+*.dbn.zst
+.DS_Store
