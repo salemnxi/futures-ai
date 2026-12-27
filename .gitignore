@@ -5,3 +5,4 @@ dist/
 *.dbn
 *.dbn.zst
 .DS_Store
+node_modules/

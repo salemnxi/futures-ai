@@ -1,0 +1,40 @@
+# Tests the Windows version on a real Windows machine: calculations, installer, the installed app and Credential Manager.
+name: Windows
+on:
+  push:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: windows } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm, cache-dependency-path: windows/package-lock.json }
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run installer
+      - name: Install without questions
+        shell: pwsh
+        run: |
+          $p = Start-Process (Get-Item release/*.exe) /S -Wait -PassThru; if ($p.ExitCode) { exit 1 }
+          Get-Item "$env:LOCALAPPDATA\Programs\futures-ai\Futures AI.exe"
+      - name: Use the installed app
+        shell: pwsh
+        env: { FUTURES_TEST_KEYS: "1", SHOTS: "${{ runner.temp }}" }
+        run: node scripts/test_app.mjs "$env:LOCALAPPDATA\Programs\futures-ai\Futures AI.exe"
+      - name: Command line tool
+        shell: cmd
+        run: call "%LOCALAPPDATA%\Programs\futures-ai\futures-cli.cmd" bench --seconds 600
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: Futures-AI-Windows
+          path: |
+            windows/release/*.exe
+            ${{ runner.temp }}/*.png

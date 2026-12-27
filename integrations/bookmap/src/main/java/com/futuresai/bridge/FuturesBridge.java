@@ -36,7 +36,9 @@ public class FuturesBridge implements CustomModule, TradeDataListener, MarketByO
         String symbol = symbolOf(alias);
         if (symbol == null) return;
         pips = info.pips;
-        Path token = Path.of(System.getProperty("user.home"), "Library", "Application Support", "FuturesAI", "bridge-token");
+        String roaming = System.getenv("APPDATA"); // set on Windows only
+        Path data = roaming != null ? Path.of(roaming) : Path.of(System.getProperty("user.home"), "Library", "Application Support");
+        Path token = data.resolve("FuturesAI").resolve("bridge-token");
         // Delayed feeds must be declared: set -Dfutures.bridge.delayed=true. The app also measures the delay itself.
         client = new BridgeClient(PORT, token, "Bookmap", symbol, alias, pips, Boolean.getBoolean("futures.bridge.delayed"), true, this::snapshot);
         client.start();

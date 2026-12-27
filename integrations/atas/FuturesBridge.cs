@@ -24,7 +24,9 @@ public class FuturesBridge : Indicator
         // Micro contracts (MGC, MNQ) are different products and are refused.
         var symbol = name.StartsWith("GC") ? "GC" : name.StartsWith("NQ") ? "NQ" : null;
         if (symbol is null) return;
-        var token = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support", "FuturesAI", "bridge-token");
+        var data = OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support");
+        var token = Path.Combine(data, "FuturesAI", "bridge-token");
         _client = new BridgeClient(Port, token, "ATAS", symbol, InstrumentInfo.Instrument, InstrumentInfo.TickSize, Delayed, true, Snapshot);
         _ = StartAsync();
     }

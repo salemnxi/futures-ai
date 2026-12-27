@@ -1,0 +1,43 @@
+appId: com.futures-ai.app
+productName: Futures AI
+copyright: Futures AI
+directories: { output: release, buildResources: assets }
+# Everything is bundled into dist, except the native module that talks to Windows Credential Manager.
+files:
+  - dist/**
+  - "!dist/THIRD-PARTY.txt"
+  - package.json
+  - "!node_modules/**"
+  - node_modules/@napi-rs/keyring/**
+  - node_modules/@napi-rs/keyring-win32-x64-msvc/**
+# No update server: nothing is uploaded and the app does not look for updates.
+publish: null
+asarUnpack: "**/*.node"
+npmRebuild: false
+electronLanguages: [ar, en-US]
+extraFiles:
+  - from: wrappers
+    to: .
+  - from: dist/THIRD-PARTY.txt
+    to: THIRD-PARTY.txt
+electronFuses:
+  # The command line tool and the MCP server run on the Electron that is already installed.
+  runAsNode: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  icon: assets/icon.ico
+  artifactName: Futures-AI-Setup-${version}.${ext}
+  signExecutable: false
+nsis:
+  # Installs for the current user, without administrator rights.
+  oneClick: true
+  perMachine: false
+  shortcutName: Futures AI
+  installerLanguages: [ar, en]
+  deleteAppDataOnUninstall: false
+  differentialPackage: false
+  packElevateHelper: false
